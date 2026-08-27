@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo de Perguntas e Respostas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .quiz-container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #333;
+    }
+
+    .pergunta {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: #444;
+    }
+
+    .opcoes {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-opcao {
+      background-color: #e4e6eb;
+      border: none;
+      padding: 12px 15px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-opcao:hover {
+      background-color: #d8dadf;
+    }
+
+    .btn-opcao:active {
+      transform: scale(0.98);
+    }
+
+    .btn-opcao.correta {
+      background-color: #2e7d32;
+      color: white;
+    }
+
+    .btn-opcao.incorreta {
+      background-color: #c62828;
+      color: white;
+    }
+
+    .btn-proxima {
+      margin-top: 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-proxima:hover {
+      background-color: #0056b3;
+    }
+
+    .escondido {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <div id="conteudo-quiz">
+      <h2 id="pergunta" class="pergunta">Carregando pergunta...</h2>
+      <div id="opcoes" class="opcoes"></div>
+      <button id="btn-proxima" class="btn-proxima">Próxima Pergunta</button>
+    </div>
+
+    <div id="resultado" class="escondido">
+      <h2>Jogo Concluído!</h2>
+      <p id="texto-pontuacao"></p>
+      <button class="btn-opcao" onclick="reiniciarJogo()">Jogar Novamente</button>
+    </div>
+  </div>
+
+  <script>
+    const perguntas = [
+      {
+        pergunta: "Qual é a capital do Brasil?",
+        opcoes: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador"],
+        correta: 2
+      },
+      {
+        pergunta: "Quanto é 7 x 8?",
+        opcoes: ["54", "56", "62", "48"],
+        correta: 1
+      },
+      {
+        pergunta: "Qual linguagem é usada para estruturar páginas web?",
+        opcoes: ["CSS", "JavaScript", "Python", "HTML"],
+        correta: 3
+      }
+    ];
+
+    let indiceAtual = 0;
+    let pontuacao = 0;
+
+    const elementoPergunta = document.getElementById("pergunta");
+    const elementoOpcoes = document.getElementById("opcoes");
+    const btnProxima = document.getElementById("btn-proxima");
+    const containerResultado = document.getElementById("resultado");
+    const conteudoQuiz = document.getElementById("conteudo-quiz");
+    const textoPontuacao = document.getElementById("texto-pontuacao");
+
+    function carregarPergunta() {
+      btnProxima.style.display = "none";
+      elementoOpcoes.innerHTML = "";
+
+      const dadosPergunta = perguntas[indiceAtual];
+      elementoPergunta.innerText = dadosPergunta.pergunta;
+
+      dadosPergunta.opcoes.forEach((opcao, indice) => {
+        const botao = document.createElement("button");
+        botao.innerText = opcao;
+        botao.classList.add("btn-opcao");
+        botao.onclick = () => selecionarResposta(indice, botao);
+        elementoOpcoes.appendChild(botao);
+      });
+    }
+
+    function selecionarResposta(indiceSelecionado, botaoClicado) {
+      const botoes = elementoOpcoes.querySelectorAll(".btn-opcao");
+      const respostaCorreta = perguntas[indiceAtual].correta;
+
+      // Desativa todos os botões após a resposta
+      botoes.forEach(b => b.disabled = true);
+
+      if (indiceSelecionado === respostaCorreta) {
+        botaoClicado.classList.add("correta");
+        pontuacao++;
+      } else {
+        botaoClicado.classList.add("incorreta");
+        botoes[respostaCorreta].classList.add("correta");
+      }
+
+      btnProxima.style.display = "inline-block";
+    }
+
+    btnProxima.addEventListener("click", () => {
+      indiceAtual++;
+      if (indiceAtual < perguntas.length) {
+        carregarPergunta();
+      } else {
+        mostrarResultado();
+      }
+    });
+
+    function mostrarResultado() {
+      conteudoQuiz.classList.add("escondido");
+      containerResultado.classList.remove("escondido");
+      textoPontuacao.innerText = `Você acertou ${pontuacao} de ${perguntas.length} perguntas!`;
+    }
+
+    function reiniciarJogo() {
+      indiceAtual = 0;
+      pontuacao = 0;
+      containerResultado.classList.add("escondido");
+      conteudoQuiz.classList.remove("escondido");
+      carregarPergunta();
+    }
+
+    // Inicia o jogo
+    carregarPergunta();
+  </script>
+</body>
+</html>
